@@ -1,4 +1,4 @@
-const N='app-ceb390da91',F=['./','app.css','app.js','manifest.webmanifest','mywpi-192.png','mywpi.webp'];
+const N='app-bf7957a188',F=['./','app.css','app.js','manifest.webmanifest','mywpi-192.png','mywpi.webp'];
 addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('app-')&&x!=N).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin||u.pathname.endsWith('.bin'))return;
