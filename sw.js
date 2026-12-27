@@ -1,5 +1,12 @@
-const N='app-bf7957a188',F=['./','app.css','app.js','manifest.webmanifest','mywpi-192.png','mywpi.webp'];
-addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>skipWaiting())));
-addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('app-')&&x!=N).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+const V='4d7c13',N='app-'+V,F={"./":"8c2070b041e0bf61f2fbc6e1112461b9d6670c76c03e1ba6795f91420f00fbc7","app.css":"6df796d4e677852c686f6396cdcfd009e2d497dd671b1f41d63341f711ff63a9","app.js":"05b30d4be08dbe70ece7c95dc24b31e6459ec2ea424bd6d1f39910e43fef1991","manifest.webmanifest":"efe83358ae8675d8b8960e79e6440c3172a79e083b1ff3b356b850b7e230a9ec","mywpi-192.png":"1e031aa90be6350e25b8f82eb4cbf14e62e73b499ead17a92e4874a19e97a6f2","mywpi.webp":"aacdab3f07e8f169fc9af87f0209f0dbda79a1eb638d33c3cc4967b151281c3a","l/en.json":"60c7372acbc1965b7eaf6c8f39fcca936bf87317d32d8bd5a0fa052919786125","l/fr.json":"151d6e9f6753a6bbcaa4d09f5ca2514904a342ffe8bb5c46911d9aab73574562","l/de.json":"dc9ef77a3c575f4f4ab630211445659045c410585de97a325d4e59a3990e8dcc","l/es.json":"f59e779b83e6b468f84080ea50afd4eec4a318e0153fda19562a4125b8c8daaf","l/ro.json":"58e0178d0006483b40068faa4fae6d53b4e0caf3a06879e65caad0a5dece3509","l/ru.json":"b2563ef8700c6a5c7cdd69d736cbdc8bb10f247ab80a8062dea1ecd5e586498d","l/zh.json":"d490fc49ffc53c89036719ff141590880a8c57b03d2b24d4762c28e668727220"};
+const scarica=async(c,f)=>{const r=await fetch(f,{cache:'no-store'});if(!r.ok)throw Error(f);const b=await r.arrayBuffer(),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!=F[f])throw Error('impronta '+f);
+ await c.put(f,new Response(b,{headers:{'content-type':r.headers.get('content-type')||''}}))};
+const vecchie=async()=>(await caches.keys()).filter(x=>x.startsWith('app-')&&x!=N);
+addEventListener('install',e=>e.waitUntil((async()=>{const l=new Set;for(const k of await vecchie())for(const r of await(await caches.open(k)).keys()){const m=/\/(l\/\w+\.json)$/.exec(r.url);if(m&&F[m[1]])l.add(m[1])}
+ const c=await caches.open(N);await Promise.all(Object.keys(F).filter(f=>!f.startsWith('l/')||l.has(f)).map(f=>scarica(c,f)));await skipWaiting()})()));
+addEventListener('activate',e=>e.waitUntil(vecchie().then(k=>Promise.all(k.map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!='GET'||u.origin!=location.origin||u.pathname.endsWith('.bin'))return;
  e.respondWith(caches.open(N).then(async c=>{const r=await c.match(e.request,{ignoreSearch:true});if(r)return r;const n=await fetch(e.request);if(n.ok&&u.pathname.includes('/l/'))c.put(e.request,n.clone());return n}))});
+let tieni=null;
+addEventListener('message',e=>{const p=e.ports[0],d=e.data;if(!p||!e.source?.url?.startsWith(registration.scope))return;
+ if(d=='v')p.postMessage(V);else if(d=='ridai'){const t=tieni;tieni=null;p.postMessage(t)}else if(d?.tieni){const t=tieni=d.tieni;setTimeout(()=>{if(tieni==t)tieni=null},15e3);p.postMessage(1)}});
